@@ -4542,6 +4542,12 @@ var AUTH_SESSION_KEY = '4v-auth-session';
 // demonstração. Continua sendo um login real no Supabase (a senha digitada
 // é conferida lá), então as políticas de RLS por usuário seguem valendo.
 var DEMO_LOGIN_EMAIL = 'demo@eaiavet-demo.com';
+// DEMO (dez/2026): entra sozinho, sem pedir senha — para facilitar a apresentação.
+// Esta senha é do usuário de DEMONSTRAÇÃO (dados fictícios, projeto separado da
+// produção); fica pública de propósito. Se o login automático falhar, a tela
+// de senha continua disponível.
+var DEMO_LOGIN_SENHA = 'emCetZOZK5qAEfXOksCJLX0P1rAM';
+var _demoAutoTentou = false;
 var _authOnSuccess = null;
 var _authRefreshing = false;
 
@@ -4672,6 +4678,15 @@ function authShowGate(onSuccess){
   var g = document.getElementById('auth-gate');
   if(g) g.style.display='flex';
   authSyncUserRowUI();
+  // DEMO: login automático (uma tentativa por abertura da página)
+  if(DEMO_LOGIN_SENHA && !_demoAutoTentou){
+    _demoAutoTentou = true;
+    var btn = document.getElementById('auth-login-btn');
+    if(btn){ btn.disabled=true; btn.textContent='Entrando na demonstração...'; }
+    authLogin(DEMO_LOGIN_EMAIL, DEMO_LOGIN_SENHA).finally(function(){
+      if(btn){ btn.disabled=false; btn.textContent='Entrar'; }
+    });
+  }
 }
 function authHideGate(){
   var g = document.getElementById('auth-gate');
@@ -23587,6 +23602,8 @@ function _supaDeleteAll(table){
 }
 
 async function executarLimpeza(){
+  // DEMO: o demo abre sem senha — "APAGAR TUDO" fica desativado para nenhum visitante apagar os dados de exemplo.
+  showToast('🔒 Na demonstração a limpeza de dados está desativada.', 5000); return;
   var conf=(document.getElementById('limpar-confirm')?document.getElementById('limpar-confirm').value:'').trim().toUpperCase();
   if(conf!=='APAGAR TUDO'){showToast('⚠️ Digite APAGAR TUDO para prosseguir.');return;}
   // v4.18.96: padrão agora é NÃO apagar no Supabase (checkbox desmarcado)
